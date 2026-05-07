@@ -1,0 +1,340 @@
+@baseUrl = http://localhost:3000
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZmI2YmI2MGYwZWVmM2ViNDcxNDRjOCIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3ODA4NDc5MCwiZXhwIjoxNzc4MDg1NjkwfQ.gmtiurzZndu55mKJZ-6J_2BA-YqJA2sZboWa3YXo_aw
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZmI2YmI2MGYwZWVmM2ViNDcxNDRjOCIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3ODA4NDc5MCwiZXhwIjoxNzc4Njg5NTkwfQ.gNEV3jYS1LwPY5f3Be36qw4yuyAdXa7V-RO99WrZS4o
+@clientId = your_client_id
+@projectId = your_project_id
+@deliveryNoteId = your_delivery_note_id
+
+### root
+GET {{baseUrl}}/
+
+### register
+POST {{baseUrl}}/api/user/register
+Content-Type: application/json
+
+{
+  "email": "javiersuarezbarcena@gmail.com",
+  "password": "12345678"
+}
+
+### validate
+PUT {{baseUrl}}/api/user/validation
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "code": "your_code"
+}
+
+### login
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "verifinal901@test.com",
+  "password": "12345678"
+}
+
+### complete register
+PUT {{baseUrl}}/api/user/register
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Javier",
+  "lastName": "Suarez",
+  "phone": "123456789",
+  "nif": "12345678A",
+  "birthDate": "2003-01-01",
+  "address": {
+    "street": "Gran Via",
+    "number": "10",
+    "postal": "28013",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### create company
+PATCH {{baseUrl}}/api/user/company
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "cif": "B90100001",
+  "name": "Verify Final Company",
+  "address": {
+    "street": "Alcala",
+    "number": "22",
+    "postal": "28014",
+    "city": "Madrid",
+    "province": "Madrid"
+  },
+  "isFreelance": false
+}
+
+### get me
+GET {{baseUrl}}/api/user
+Authorization: Bearer {{accessToken}}
+
+### refresh token
+POST {{baseUrl}}/api/user/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### logout
+POST {{baseUrl}}/api/user/logout
+Authorization: Bearer {{accessToken}}
+
+### login again
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "verifinal901@test.com",
+  "password": "12345678"
+}
+
+### change password
+PUT {{baseUrl}}/api/user/password
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "currentPassword": "12345678",
+  "newPassword": "87654321"
+}
+
+### login with new password
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "verifinal901@test.com",
+  "password": "87654321"
+}
+
+### invite guest, wont work as user, expected.
+POST {{baseUrl}}/api/user/invite
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "email": "guest901@test.com"
+}
+
+### upload logo
+PATCH {{baseUrl}}/api/user/logo
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=MyBoundary
+
+--MyBoundary
+Content-Disposition: form-data; name="logo"; filename="spain.jpg"
+Content-Type: image/jpeg
+
+< ./spain.jpg
+--MyBoundary--
+
+### soft delete
+DELETE {{baseUrl}}/api/user?soft=true
+Authorization: Bearer {{accessToken}}
+
+### create client
+POST {{baseUrl}}/api/client
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Construcciones Garcia",
+  "cif": "B12345678",
+  "email": "client@example.com",
+  "phone": "612345678",
+  "address": {
+    "street": "Calle Mayor",
+    "number": "15",
+    "postal": "28013",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### list clients
+GET {{baseUrl}}/api/client?page=1&limit=10&name=garcia&sort=-createdAt
+Authorization: Bearer {{accessToken}}
+
+### get client
+GET {{baseUrl}}/api/client/{{clientId}}
+Authorization: Bearer {{accessToken}}
+
+### update client
+PUT {{baseUrl}}/api/client/{{clientId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "phone": "699999999"
+}
+
+### archive client
+DELETE {{baseUrl}}/api/client/{{clientId}}?soft=true
+Authorization: Bearer {{accessToken}}
+
+### list archived clients
+GET {{baseUrl}}/api/client/archived?page=1&limit=10
+Authorization: Bearer {{accessToken}}
+
+### restore client
+PATCH {{baseUrl}}/api/client/{{clientId}}/restore
+Authorization: Bearer {{accessToken}}
+
+### hard delete client
+DELETE {{baseUrl}}/api/client/{{clientId}}
+Authorization: Bearer {{accessToken}}
+
+### create project
+POST {{baseUrl}}/api/project
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "client": "{{clientId}}",
+  "name": "Office Renovation",
+  "projectCode": "PRJ-001",
+  "email": "project@example.com",
+  "notes": "Main renovation project",
+  "active": true,
+  "address": {
+    "street": "Calle Mayor",
+    "number": "15",
+    "postal": "28013",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### list projects
+GET {{baseUrl}}/api/project?page=1&limit=10&client={{clientId}}&active=true&sort=-createdAt
+Authorization: Bearer {{accessToken}}
+
+### get project
+GET {{baseUrl}}/api/project/{{projectId}}
+Authorization: Bearer {{accessToken}}
+
+### update project
+PUT {{baseUrl}}/api/project/{{projectId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "notes": "Updated project notes",
+  "active": false
+}
+
+### archive project
+DELETE {{baseUrl}}/api/project/{{projectId}}?soft=true
+Authorization: Bearer {{accessToken}}
+
+### list archived projects
+GET {{baseUrl}}/api/project/archived?page=1&limit=10
+Authorization: Bearer {{accessToken}}
+
+### restore project
+PATCH {{baseUrl}}/api/project/{{projectId}}/restore
+Authorization: Bearer {{accessToken}}
+
+### hard delete project
+DELETE {{baseUrl}}/api/project/{{projectId}}
+Authorization: Bearer {{accessToken}}
+
+### create material delivery note
+POST {{baseUrl}}/api/deliverynote
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "project": "{{projectId}}",
+  "format": "material",
+  "description": "Delivered cement bags and tiles",
+  "workDate": "2026-05-04",
+  "material": "Cement",
+  "quantity": 25,
+  "unit": "bags"
+}
+
+### create material delivery note with multiple materials
+POST {{baseUrl}}/api/deliverynote
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "project": "{{projectId}}",
+  "format": "material",
+  "description": "Delivered several materials",
+  "workDate": "2026-05-04",
+  "materials": [
+    {
+      "material": "Cement",
+      "quantity": 25,
+      "unit": "bags"
+    },
+    {
+      "material": "Tiles",
+      "quantity": 80,
+      "unit": "units"
+    }
+  ]
+}
+
+### create hours delivery note
+POST {{baseUrl}}/api/deliverynote
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "project": "{{projectId}}",
+  "format": "hours",
+  "description": "Painting and installation work",
+  "workDate": "2026-05-04",
+  "workers": [
+    {
+      "name": "Javier Suarez",
+      "hours": 6
+    },
+    {
+      "name": "Ana Garcia",
+      "hours": 4
+    }
+  ]
+}
+
+### list delivery notes
+GET {{baseUrl}}/api/deliverynote?page=1&limit=10&project={{projectId}}&format=hours&signed=false&sort=-workDate
+Authorization: Bearer {{accessToken}}
+
+### get delivery note
+GET {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}
+Authorization: Bearer {{accessToken}}
+
+### download delivery note pdf
+GET {{baseUrl}}/api/deliverynote/pdf/{{deliveryNoteId}}
+Authorization: Bearer {{accessToken}}
+
+### sign delivery note
+PATCH {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}/sign
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "signatureData": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII="
+}
+
+### delete delivery note
+DELETE {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}
+Authorization: Bearer {{accessToken}}
+
+### archive delivery note
+DELETE {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}?soft=true
+Authorization: Bearer {{accessToken}}
